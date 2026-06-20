@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+  <title>SIS FEST 2026 — ฟังเสียงหัวใจ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --yellow:#F5C842;
+      --brown:#3a1e06;
+      --brown-mid:#7a5030;
+      --brown-lt:#c8a060;
+      --orange:#F07C2A;
+      --green:#8FA832;
+      --blue:#6EA8D0;
+      --border:#EDD8C8;
+      --bg:#FDF8F0;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);overflow:hidden;height:100dvh;}
+
+    /* ── SCREENS ── */
+    .screen{position:fixed;inset:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;opacity:0;pointer-events:none;transition:opacity .4s;background:var(--bg);}
+    .screen.active{opacity:1;pointer-events:auto;}
+
+    /* ── SITE HEADER ── */
+    .site-header{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:center;align-items:center;padding:8px 20px;background:rgba(253,248,240,0.95);backdrop-filter:blur(8px);border-bottom:1px solid rgba(237,224,200,0.6);}
+    .site-logo{height:36px;object-fit:contain;}
+
+    /* ── PETALS ── */
+    .petals{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+    .petal{position:absolute;top:-20px;animation:fall linear infinite;opacity:.45;}
+    @keyframes fall{from{transform:translateY(-20px) rotate(0deg);}to{transform:translateY(110dvh) rotate(360deg);}}
+
+    /* ── LANDING ── */
+    .landing-hero{width:100%;background:linear-gradient(160deg,#FFF5D0 0%,#FDE8D0 50%,#FDF8F0 100%);padding:60px 24px 28px;display:flex;flex-direction:column;align-items:center;text-align:center;}
+    .landing-badge{font-size:11px;letter-spacing:2px;color:var(--brown-lt);margin-bottom:16px;font-weight:400;}
+    .landing-title{font-size:28px;font-weight:700;color:var(--brown);line-height:1.4;margin-bottom:6px;}
+    .landing-subtitle{font-size:14px;color:var(--brown-mid);font-weight:300;margin-bottom:20px;}
+    .landing-mascot{width:200px;height:200px;position:relative;margin:0 auto 20px;}
+    .land-glow{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(245,200,66,.4) 0%,transparent 70%);}
+    .pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:20px;}
+    .pill{background:rgba(255,255,255,.7);border:1px solid var(--border);border-radius:100px;padding:6px 14px;font-size:12px;color:var(--brown-mid);font-weight:400;}
+    .btn-start{background:var(--yellow);color:var(--brown);border:none;border-radius:100px;padding:16px 36px;font-family:'Noto Sans Thai',sans-serif;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 20px rgba(245,200,66,.4);transition:transform .2s;}
+    .btn-start:hover{transform:translateY(-2px);}
+    .landing-body{width:100%;max-width:420px;padding:20px 24px 40px;}
+    .landing-intro{font-size:14px;color:var(--brown-mid);line-height:2;text-align:center;font-weight:300;white-space:pre-line;}
+
+    /* ── INTRO ── */
+    .intro-wrap{width:100%;max-width:420px;padding:52px 24px 28px;display:flex;flex-direction:column;align-items:center;text-align:center;}
+    .intro-deco{font-size:11px;letter-spacing:2px;color:var(--brown-lt);margin-bottom:12px;}
+    .intro-title{font-size:22px;font-weight:700;color:var(--brown);line-height:1.5;margin-bottom:6px;}
+    .intro-en{font-size:13px;color:var(--brown-lt);margin-bottom:20px;}
+    .intro-mascot{width:160px;height:160px;margin:0 auto 20px;}
+    .intro-poem{font-size:14px;color:var(--brown-mid);line-height:2.1;text-align:center;font-weight:300;white-space:pre-line;background:rgba(255,255,255,.5);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:24px;width:100%;}
+    .btn-enter{background:var(--yellow);color:var(--brown);border:none;border-radius:100px;padding:14px 32px;font-family:'Noto Sans Thai',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:transform .2s;}
+    .btn-enter:hover{transform:translateY(-2px);}
+
+    /* ── QUIZ ── */
+    .quiz-inner{width:100%;max-width:480px;padding:68px 20px 100px;}
+    .q-progress{display:flex;gap:4px;margin-bottom:20px;}
+    .q-prog-bar{height:4px;flex:1;background:var(--border);border-radius:2px;transition:background .3s;}
+    .q-prog-bar.done{background:var(--yellow);}
+    .q-chapter{font-size:10px;letter-spacing:1.5px;color:var(--brown-lt);margin-bottom:8px;min-height:16px;}
+    .q-text{font-size:16px;font-weight:600;color:var(--brown);line-height:1.8;margin-bottom:20px;}
+    .choices{display:flex;flex-direction:column;gap:10px;margin-bottom:24px;}
+    .choice{background:#fff;border:1.5px solid var(--border);border-radius:16px;padding:14px 16px;font-family:'Noto Sans Thai',sans-serif;font-size:14px;color:var(--brown-mid);line-height:1.8;cursor:pointer;text-align:left;transition:all .2s;width:100%;}
+    .choice.selected{border-color:var(--yellow);background:#FFFBE8;color:var(--brown);}
+    .choice:hover:not(.selected){border-color:#d4b88a;background:#FEFAF0;}
+    .btn-next{width:100%;background:var(--yellow);color:var(--brown);border:none;border-radius:100px;padding:16px;font-family:'Noto Sans Thai',sans-serif;font-size:15px;font-weight:700;cursor:pointer;opacity:.5;transition:all .2s;}
+    .btn-next.ready{opacity:1;}
+
+    /* ── LOADING ── */
+    .loading-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;width:100%;gap:16px;min-height:100dvh;}
+    .loading-orb{width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,var(--yellow),transparent);animation:pulse 1.5s ease-in-out infinite;}
+    @keyframes pulse{0%,100%{transform:scale(1);opacity:.8;}50%{transform:scale(1.15);opacity:1;}}
+    .loading-text{font-size:16px;font-weight:600;color:var(--brown);}
+    .loading-sub{font-size:13px;color:var(--brown-lt);}
+
+    /* ── RESULT ── */
+    .result-inner{width:100%;max-width:420px;padding-top:54px;padding-bottom:40px;}
+    .result-hero{width:100%;padding:32px 24px 24px;text-align:center;border-radius:0 0 32px 32px;}
+    .result-eyebrow{font-size:11px;letter-spacing:1.5px;color:var(--brown-lt);margin-bottom:12px;}
+    .result-mascot-wrap{width:148px;height:148px;margin:0 auto 16px;position:relative;display:flex;align-items:center;justify-content:center;}
+    .result-glow{position:absolute;inset:-16px;border-radius:50%;animation:pulse 2s ease-in-out infinite;}
+    .type-pill{display:inline-block;background:var(--yellow);color:var(--brown);border-radius:100px;padding:6px 20px;font-size:13px;font-weight:700;margin-bottom:10px;}
+    .result-title{font-size:22px;font-weight:700;color:var(--brown);line-height:1.5;margin-bottom:6px;white-space:pre-line;}
+    .result-en{font-size:13px;color:var(--brown-lt);margin-bottom:0;}
+    .result-body{padding:16px 20px 0;}
+    .traits-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+    .trait{background:rgba(255,255,255,.8);border:1px solid var(--border);border-radius:100px;padding:5px 14px;font-size:12px;color:var(--brown-mid);}
+    .result-card{background:rgba(255,255,255,.8);border:1px solid var(--border);border-radius:20px;padding:20px;margin-bottom:0;}
+    .card-label{font-size:11px;letter-spacing:1px;font-weight:700;color:var(--orange);margin-bottom:12px;}
+    .card-dash{width:24px;height:2px;background:var(--border);margin:12px 0;}
+
+    /* ── IKEDA CARD ── */
+    .ikeda-card{background:linear-gradient(135deg,#FFFDF5,#FEF8E8);border:1px solid #F0E4C0;border-left:3px solid var(--yellow);border-radius:16px;padding:16px 18px;margin:0 20px 10px;}
+    .ikeda-label{font-size:10px;letter-spacing:1.5px;font-weight:700;color:var(--orange);margin-bottom:10px;}
+    .ikeda-quote{font-family:'Noto Sans Thai',sans-serif;font-size:13px;line-height:2;color:#4a3010;font-weight:400;white-space:normal;margin-bottom:10px;}
+    .ikeda-source{font-size:10px;color:var(--brown-lt);line-height:1.8;white-space:pre-line;border-top:1px solid #F0E4C0;padding-top:8px;margin-top:4px;}
+
+    /* ── SHARE ── */
+    .result-share{padding:4px 20px 16px;display:flex;gap:10px;}
+    .btn-share{flex:1;background:var(--yellow);color:var(--brown);border:none;border-radius:100px;padding:13px 0;font-family:'Noto Sans Thai',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:transform .2s;box-shadow:0 4px 16px rgba(245,200,66,.35);}
+    .btn-share:hover{transform:translateY(-1px);}
+    .btn-retake{flex:1;background:transparent;color:var(--brown-mid);border:1.5px solid var(--border);border-radius:100px;padding:13px 0;font-family:'Noto Sans Thai',sans-serif;font-size:13px;font-weight:400;cursor:pointer;}
+
+    /* ── PROMO ── */
+    .promo{background:linear-gradient(160deg,#FFFDF5 0%,#FDF8EE 100%);border-top:1px solid var(--border);padding:28px 20px 36px;text-align:center;}
+    .promo-top{font-family:'Noto Sans Thai',sans-serif;font-size:14px;color:var(--brown-mid);font-weight:400;line-height:1.9;margin-bottom:4px;}
+    .promo-divider{width:32px;height:1px;background:var(--border);margin:10px auto;}
+    .promo-line2{font-family:'Noto Sans Thai',sans-serif;font-size:15px;color:var(--brown-mid);font-weight:500;line-height:1.8;margin-bottom:6px;}
+    .promo-meetup{font-family:'Noto Sans Thai',sans-serif;font-size:14px;color:var(--brown-lt);margin-bottom:12px;}
+    .promo-logo-wrap{margin:0 auto 14px;max-width:220px;}
+    .promo-logo-img{width:100%;height:auto;object-fit:contain;}
+    .promo-tagline{font-family:'Noto Sans Thai',sans-serif;font-size:13px;color:var(--brown-mid);line-height:1.9;margin-bottom:14px;font-weight:300;}
+    .promo-hash{font-size:10px;color:var(--brown-lt);line-height:2;letter-spacing:.3px;}
+    .promo-hash span{color:var(--orange);}
+
+    /* ── STORY OVERLAY ── */
+    .story-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:999;flex-direction:column;align-items:center;justify-content:center;padding:20px 16px;gap:14px;}
+    .story-overlay.active{display:flex;}
+    .story-hint{font-family:'Noto Sans Thai',sans-serif;font-size:14px;color:rgba(255,255,255,.85);text-align:center;line-height:1.9;margin:0;}
+    .story-preview{max-width:min(100%,320px);max-height:68vh;border-radius:16px;object-fit:contain;box-shadow:0 8px 40px rgba(0,0,0,.6);}
+    .story-close{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:100px;padding:11px 32px;font-family:'Noto Sans Thai',sans-serif;font-size:14px;cursor:pointer;margin-top:2px;}
+
+    /* ── TOAST ── */
+    .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--brown);color:#fff;padding:10px 20px;border-radius:100px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:200;white-space:nowrap;}
+    .toast.show{opacity:1;}
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <img src="Logo/SIS%20FEST-Main%20Logo.png" class="site-logo" alt="SIS FEST 2026">
+</header>
+<div class="petals" id="petals"></div>
+
+<!-- ══════════ SCREEN 1: LANDING ══════════ -->
+<div class="screen active" id="s-landing">
+  <div class="landing-hero">
+    <div class="landing-badge">✦ SIS FEST 2026 ✦</div>
+    <div class="landing-title">ฟังเสียง "หัวใจ" แล้วไปต่อ</div>
+    <div class="landing-subtitle">She Feels, She Heals</div>
+    <div class="landing-mascot">
+      <div class="land-glow"></div>
+      <img src="Mascot/SIS%20FEST%20Element-01-13.png" alt="mascot" style="width:100%;height:100%;object-fit:contain;position:relative;z-index:1;">
+    </div>
+    <div class="pills">
+      <span class="pill">ฟังเสียงหัวใจผ่านคำถาม 8 ข้อ</span>
+    </div>
+    <button class="btn-start" onclick="go('s-intro')">เริ่มต้นเลย →</button>
+  </div>
+  <div class="landing-body">
+    <p class="landing-intro">มีสวนอยู่แห่งหนึ่ง ที่ไม่มีในแผนที่ไหนบนโลก
+มันอยู่ข้างในเธอ มาตลอด
+วันนี้ ลองเดินเข้าไปดูสักครั้งนะ
+ไม่ต้องรีบ ไม่มีทางผิด
+มีแค่เธอ กับ เสียงที่รอให้ได้ยิน</p>
+  </div>
+</div>
+
+<!-- ══════════ SCREEN 2: INTRO ══════════ -->
+<div class="screen" id="s-intro">
+  <div class="intro-wrap">
+    <div class="intro-deco">✦ สวนแห่งหัวใจ ✦</div>
+    <div class="intro-title">ลองฟังเสียงหัวใจของตัวเองอีกครั้ง</div>
+    <div class="intro-en">What Is Your Heart Trying To Tell You?</div>
+    <div class="intro-mascot">
+      <img src="Mascot/SIS%20FEST%20Element-01-07.png" alt="mascot" style="width:100%;height:100%;object-fit:contain;">
+    </div>
+    <div class="intro-poem">มีสวนอยู่แห่งหนึ่ง ที่ไม่มีในแผนที่ไหนบนโลก
+
+มันอยู่ข้างในเธอ มาตลอด
+
+วันนี้ ลองเดินเข้าไปดูสักครั้งนะ
+ไม่ต้องรีบ ไม่มีทางผิด
+มีแค่เธอ กับ เสียงที่รอให้ได้ยิน</div>
+    <button class="btn-enter" onclick="startQuiz()">เดินเข้าสวน →</button>
+  </div>
+</div>
+
+<!-- ══════════ SCREEN 3: QUIZ ══════════ -->
+<div class="screen" id="s-quiz">
+  <div class="quiz-inner">
+    <div class="q-progress" id="q-progress"></div>
+    <div class="q-chapter" id="q-chapter"></div>
+    <div class="q-text" id="q-text"></div>
+    <div class="choices" id="choices"></div>
+    <button class="btn-next" id="btn-next" onclick="nextQ()">เดินต่อไป →</button>
+  </div>
+</div>
+
+<!-- ══════════ SCREEN 3.5: LOADING ══════════ -->
+<div class="screen" id="s-loading">
+  <div class="loading-inner">
+    <div class="loading-orb"></div>
+    <p class="loading-text" id="loading-txt">หัวใจกำลังพูดกับเธออยู่...</p>
+    <p class="loading-sub">รอสักครู่นะ 🌸</p>
+  </div>
+</div>
+
+<!-- ══════════ SCREEN 4: RESULT ══════════ -->
+<div class="screen" id="s-result">
+  <div class="result-inner">
+    <div class="result-hero" id="result-hero">
+      <div class="result-eyebrow">✦ เสียงหัวใจอยากบอกคุณว่า ✦</div>
+      <div class="result-mascot-wrap">
+        <div class="result-glow" id="result-glow"></div>
+        <img id="result-mascot-img" src="" alt="mascot" style="width:148px;height:148px;object-fit:contain;position:relative;z-index:1;">
+      </div>
+      <div class="type-pill" id="result-type-pill"></div>
+      <div class="result-title" id="result-title"></div>
+      <div class="result-en" id="result-en"></div>
+    </div>
+    <div class="result-body">
+      <div class="traits-row" id="traits-row"></div>
+      <div class="result-card">
+        <div class="card-label">🌟 เสียงหัวใจบอกว่า...</div>
+        <div class="card-body" id="result-heart"></div>
+      </div>
+    </div>
+    <div class="ikeda-wrap" id="ikeda-wrap" style="padding:4px 0 0;">
+      <div class="ikeda-card">
+        <div class="ikeda-label" id="ikeda-label"></div>
+        <div class="ikeda-quote" id="ikeda-quote"></div>
+        <div class="ikeda-source" id="ikeda-source"></div>
+      </div>
+    </div>
+    <div class="result-share">
+      <button class="btn-share" id="btn-copy" onclick="saveStoryImage()">บันทึกภาพผลลัพธ์</button>
+      <button class="btn-retake" onclick="retake()">ลองทำใหม่อีกครั้ง</button>
+    </div>
+    <div class="promo">
+      <div class="promo-top">เพราะการได้ไปต่อ<em>...</em></div>
+      <div class="promo-divider"></div>
+      <div class="promo-line2">เริ่มต้นจากการได้ยินเสียงหัวใจของตัวเอง</div>
+      <div class="promo-meetup">มาเจอกันที่</div>
+      <div class="promo-logo-wrap">
+        <img src="Logo/SIS%20FEST-Main%20Logo.png" alt="SIS FEST 2026" class="promo-logo-img">
+      </div>
+      <div class="promo-tagline">เทศกาลที่ชวนยุวชนหญิงค้นหาความสุขและความหวังไปด้วยกัน</div>
+      <div class="promo-hash">
+        <span>#SISFest2026</span> · <span>#SheFeelsSheHeals</span> · <span>#ฟังเสียงหัวใจแล้วไปต่อ</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ STORY OVERLAY ══════════ -->
+<div class="story-overlay" id="story-overlay">
+  <p class="story-hint">กดค้างที่ภาพ แล้วเลือก "บันทึกรูปภาพ" เพื่อเซฟลงเครื่อง 📸<br>หรือกดปุ่มด้านล่างเพื่อดาวน์โหลด</p>
+  <img class="story-preview" id="story-preview-img" src="" alt="ผลลัพธ์ของคุณ">
+  <button class="story-close" onclick="closeStoryOverlay()">ปิด ✕</button>
+</div>
+
+<div class="toast" id="toast">คัดลอกแล้ว ✓</div>
+
+<script>
+// ── QUESTIONS ──────────────────────────────────
+const QUESTIONS = [
+  {
+    chapter:"",
+    text:"เธอเดินเข้ามาในสวนแห่งนี้ และพบว่าสายตาของเธอวิ่งไปหาอะไรก่อนเป็นอันดับแรก?",
+    choices:[
+      {text:"แสงที่ส่องลงมาระหว่างใบไม้ สวยมาก แต่ก็นึกขึ้นมาว่าเคยเห็นสวนที่แสงสวยกว่านี้",type:"แสง"},
+      {text:"เส้นทางที่แตกออกไปหลายสาย ยืนมองอยู่นาน ยังตัดสินใจไม่ได้ว่าจะไปทางไหน",type:"เดินทาง"},
+      {text:"ดอกไม้ที่ยังไม่ได้รับการดูแล รู้สึกอยากจัดการมันทันที",type:"วิ่ง"},
+      {text:"ความเงียบ มันน่าโล่งใจดี ที่นี่ไม่มีใครต้องการอะไรจากเธอ",type:"เงียบ"}
+    ]
+  },
+  {
+    chapter:"",
+    text:"กลางสวนมีม้านั่งเก่าๆ ตัวหนึ่ง เธอนั่งลง และได้ยินเสียงอะไรบางอย่างดังขึ้นเบาๆในหัว พูดว่า…",
+    choices:[
+      {text:"ที่นี่เงียบดีจัง... แต่ไม่รู้ทำไมก็ยังรู้สึกหนักอยู่ดี",type:"เงียบ"},
+      {text:"ยังมีอีกเยอะที่ต้องทำ การมานั่งตรงนี้เสียเวลาไหมนะ",type:"วิ่ง"},
+      {text:"ทำไมต้นไม้สวนนี้ถึงยังโตไม่เต็มที่สักที",type:"แสง"},
+      {text:"นั่งมาสักพักแล้ว แต่ยังไม่รู้เลยว่าอยากได้อะไรจากที่นี่",type:"เดินทาง"}
+    ]
+  },
+  {
+    chapter:"",
+    text:"เธอเดินเข้าไปและพบต้นไม้ใหญ่ต้นหนึ่ง มีบางอย่างแกะสลักอยู่บนเปลือกไม้ เธอเดินเข้าไปใกล้ขึ้น และเห็นว่ามันคือ...",
+    choices:[
+      {text:"เครื่องหมายคำถามขนาดใหญ่ พร้อมคำว่า เธอต้องการอะไร ?",type:"เดินทาง"},
+      {text:"รายชื่อสิ่งที่ยังทำค้างไว้ ยาวกว่าที่คิด",type:"วิ่ง"},
+      {text:"คำถามที่เธอกลืนเข้าไปไม่พูดออกมา เพราะกลัวว่าจะรบกวนคนอื่น",type:"เงียบ"},
+      {text:"ชื่อของคนอื่นๆ พร้อมสิ่งที่เขามี และชื่อของเธอก็อยู่ที่นั่นด้วย แต่ดูจางกว่า",type:"แสง"}
+    ]
+  },
+  {
+    chapter:"",
+    text:"มีดอกไม้ดอกหนึ่งกำลังจะบานอยู่ตรงหน้าเธอ เธอหยุดมอง และรู้สึก...",
+    choices:[
+      {text:"อยากบอกให้ใครมาดูด้วย แต่ก็ลังเล เพราะไม่รู้ว่าความรู้สึกของเราสำคัญพอที่จะบอกใครไหม",type:"เงียบ"},
+      {text:"สวยดี แต่ก็นึกขึ้นมาว่าสวนของคนอื่นคงมีดอกที่สวยกว่านี้แล้ว",type:"แสง"},
+      {text:"ยืนมองมันนาน แล้วก็เดินต่อ ยังไม่แน่ใจว่านี่คือสิ่งที่ตัวเองอยากได้จริงๆ ไหม",type:"เดินทาง"},
+      {text:"อยากเก็บมันไว้ให้สมบูรณ์ที่สุด กังวลว่าถ้าบานเต็มที่แล้วจะดูแลทันไหม",type:"วิ่ง"}
+    ]
+  },
+  {
+    chapter:"",
+    text:"ฝนเริ่มตกเบาๆ กลางสวน สิ่งแรกที่เธอรู้สึกคือ...",
+    choices:[
+      {text:"โล่งใจ ฝนทำให้ทุกอย่างเงียบลง ไม่ต้องเป็นห่วงอะไรสักพัก",type:"เงียบ"},
+      {text:"หนักใจ นึกถึงสิ่งที่ยังค้างอยู่ และฝนก็ทำให้มันช้าลงอีก",type:"วิ่ง"},
+      {text:"เฉยๆ ยืนอยู่กับที่ ปล่อยให้ฝนตก เพราะยังไม่ได้มีที่ที่อยากไป",type:"เดินทาง"},
+      {text:"มองไปรอบๆ อยากรู้ว่าคนอื่นรับมือกับฝนได้ดีกว่าเราไหม",type:"แสง"}
+    ]
+  },
+  {
+    chapter:"",
+    text:"ฝนหยุด เธอพบกระจกน้ำเล็กๆ บนพื้น มองลงไป เธอเห็น...",
+    choices:[
+      {text:"เงาของตัวเองที่ดูเหนื่อย และนึกขึ้นมาว่าจำไม่ได้เลยว่าครั้งสุดท้ายที่พักจริงๆ คือเมื่อไหร่",type:"วิ่ง"},
+      {text:"เงาตัวเองที่ดูฟุ้ง ไม่ชัด เหมือนยังตัดสินใจไม่ได้ว่าตัวเองเป็นใคร",type:"เดินทาง"},
+      {text:"เงาตัวเองที่ดูคล้ายกับคนอื่นที่เคยเห็น และไม่แน่ใจว่านั่นคือตัวเองจริงๆ ไหม",type:"แสง"},
+      {text:"เงาตัวเองที่กำมืออยู่แน่น ราวกับกำอะไรบางอย่างไว้คนเดียวมานาน",type:"เงียบ"}
+    ]
+  },
+  {
+    chapter:"",
+    text:"ใจกลางสวนมีกล่องเล็กๆ ฝังอยู่ใต้ดิน ข้างในมีจดหมายพับไว้ เขียนถึงเธอ ประโยคที่เธออยากอ่านมากที่สุดคือ...",
+    choices:[
+      {text:'"เธอทำได้ดีมากแล้ว วางของที่แบกอยู่ลงได้เลยนะ"',type:"วิ่ง"},
+      {text:'"ไม่รู้ทิศทางก็ไม่เป็นไร ดอกไม้ก็ไม่รู้ว่าตัวเองจะบานวันไหน แต่มันก็บานได้"',type:"เดินทาง"},
+      {text:'"ความรู้สึกของเธอก็มีที่ทางในโลกนี้นะ ไม่ต้องซ่อนมันไว้คนเดียว"',type:"เงียบ"},
+      {text:'"เธอไม่ได้ด้อยกว่าใคร เธอแค่กำลังเติบโตในจังหวะของตัวเอง"',type:"แสง"}
+    ]
+  },
+  {
+    chapter:"",
+    text:"ก่อนจะเดินออกจากสวน เธอหันกลับมามอง และรู้ว่ามีบางอย่างที่อยากทิ้งไว้ตรงนี้ มันคือ...",
+    choices:[
+      {text:"ความรู้สึกว่าตัวเองต้องเป็น 'เวอร์ชั่นที่ดีกว่านี้' ก่อนถึงจะรู้สึกดีได้",type:"แสง"},
+      {text:"ความกลัวว่าวันหนึ่งจะค้นพบว่าตัวเองไม่รู้จริงๆ ว่าอยากได้อะไร",type:"เดินทาง"},
+      {text:"นิสัยที่เก็บทุกอย่างไว้คนเดียวเพราะกลัวเป็นภาระให้คนที่รัก",type:"เงียบ"},
+      {text:"ความเชื่อที่ฝังลึกว่าการหยุดพักคือสัญญาณของการไม่เก่งพอ",type:"วิ่ง"}
+    ]
+  }
+];
+
+// ── RESULTS ────────────────────────────────────
+const RESULTS = {
+  แสง:{
+    pill:"นักล่าแสง",
+    en:"The Light Chaser ผู้มองเห็นแสงในทุกที่",
+    title:'"เธอมีดีกว่าที่คิดนะ"',
+    traits:["มองเห็นความงาม","รู้สึกลึก","ใจกว้าง"],
+    heart:`เธอมองเห็นความสวยงามในชีวิตคนอื่นได้เสมอ นั่นแปลว่าหัวใจเธอละเอียดอ่อนมากนะ\n\nลองหันสายตาคู่เดียวกันนั้นกลับมามองตัวเองบ้าง เส้นทางที่เดินมา สิ่งเล็กๆ ที่ทำได้ทุกวัน ทั้งหมดนั้นคือแสงของเธอเอง\n\nบางสิ่งมีเวลาเบ่งบานเป็นของตัวเอง ฤดูของเธอก็กำลังมาเหมือนกัน`,
+    color:"#F5C842",heroColor:"#FFF8EC",
+    share:"ฉันเพิ่งรู้ว่าตัวเองคือ 'นักล่าแสง' 🌟\nเธอล่ะ หัวใจกำลังบอกอะไรเธออยู่?\nมาลองฟังด้วยกันนะ 🌸\n\n#SISFest2026 #SheFeelsSheHeals #ฟังเสียงหัวใจ",
+    mascotColor:"#F5C842",
+    mascotImg:"Mascot/SIS%20FEST%20Element-01-12.png",
+    ikeda:{label:'กำลังใจสำหรับคุณ',quote:'"ไม่ใช่เรื่องสำคัญที่คุณจะเปรียบเทียบตนเองกับคนอื่น\nแต่ที่สำคัญคือการเปรียบเทียบตนเองวันนี้\nกับตัวคุณเมื่อวานนี้ ถ้าคุณพบว่า\nตนเองก้าวหน้าขึ้นแม้เพียงก้าวเดียว\nคุณก็มีชัยชนะแล้ว"',source:'คำกล่าวของ ดร.ไดซาขุ อิเคดะ\nจากหนังสือบทสนทนายุวชน เล่มที่ 1 หน้า 21-22'},
+  },
+  เงียบ:{
+    pill:"นักสะสมความเงียบ",
+    en:"The Quiet Keeper ผู้ที่มีโลกภายในที่กว้างใหญ่",
+    title:'"เรื่องราวของเธอมีคุณค่า\nพอที่จะเล่าให้ใครฟังนะ"',
+    traits:["ฟังคนเก่ง","น้ำใจดี","สังเกตละเอียด"],
+    heart:`เรื่องราวของเธอมีคุณค่านะ ไม่ใช่แค่เรื่องที่ต้องแบกไว้คนเดียว\n\nลองเล่าให้ใครสักคนฟังบ้าง ไม่ต้องทั้งหมด แค่นิดเดียวก็ได้\n\nเธอจะพบว่ามีคนพร้อมรับฟังอยู่เสมอ และโลกของเธอจะเบาลง เพียงแค่มีคนอีกคนนั่งอยู่ข้างๆ`,
+    color:"#6EA8D0",heroColor:"#ECF4FC",
+    share:"ฉันเพิ่งรู้ว่าตัวเองคือ 'นักสะสมความเงียบ' 🌊\nบางทีก็โอเคที่จะเล่าให้ใครฟังบ้างนะ\nมาลองฟังเสียงหัวใจด้วยกัน 🌸\n\n#SISFest2026 #SheFeelsSheHeals #ฟังเสียงหัวใจ",
+    mascotColor:"#6EA8D0",
+    mascotImg:"Mascot/SIS%20FEST%20Element-01-08.png",
+    ikeda:{label:'กำลังใจสำหรับคุณ',quote:'"มนุษย์จะค้นพบตัวตนใหม่ๆ ของตนเองและได้รับการขัดเกลา\nในระหว่างที่พบปะกัน การพบปะที่ดีเป็นโอกาส\nให้เกิดการพัฒนาตนเองทั้งสองฝ่าย\nระหว่างที่มีการพบปะแลกเปลี่ยนอย่างมีพลัง\nโดยทำลายเปลือกเล็กๆ ของตัวเองไปพร้อมกับคนอื่นและทำเพื่อผู้อื่น\nเราจะสามารถเติบโตและเปลี่ยนแปลงสภาพชีวิตได้"',source:'คำกล่าวของ ดร.ไดซาขุ อิเคดะ\nจากวารสารสร้างคุณค่า ฉบับกรกฎาคม พ.ศ. 2560 หน้า 41'},
+  },
+  วิ่ง:{
+    pill:"นักวิ่งที่ยังไม่รู้จักหยุด",
+    en:"The Restless Runner ผู้ที่ทุ่มเทอยู่เสมอ",
+    title:'"เธอเก่งมากแล้ว\nใจดีกับตัวเองบ้างได้เลย"',
+    traits:["ทุ่มเท","ขับเคลื่อน","ไม่ยอมแพ้"],
+    heart:`เธอทุ่มเทมาตลอด และคนรอบข้างมองเห็นนะ แม้เธอจะยังรู้สึกว่ายังไม่พอก็ตาม\n\nลองหยุดนับสิ่งที่ยังขาดอยู่สักวัน แล้วหันมานับสิ่งที่ผ่านมาได้แทน\n\nเธอเดินมาไกลมากแล้ว การพักไม่ได้ทำให้เธอเก่งน้อยลง ใจดีกับตัวเองบ้าง เธอก็สมควรได้รับความอ่อนโยนนั้นเหมือนกัน`,
+    color:"#8FA832",heroColor:"#EFF6E8",
+    share:"ฉันเพิ่งรู้ว่าตัวเองคือ 'นักวิ่งที่ยังไม่รู้จักหยุด' 🌸\nทำได้ดีมากแล้วนะ พักได้บ้าง\nมาลองฟังเสียงหัวใจด้วยกัน 💛\n\n#SISFest2026 #SheFeelsSheHeals #ฟังเสียงหัวใจ",
+    mascotColor:"#8FA832",
+    mascotImg:"Mascot/SIS%20FEST%20Element-01-13.png",
+    ikeda:{label:'',quote:'"จงใช้ชีวิตที่เป็นตัวของตัวเอง"\nชีวิตมนุษย์ก็เหมือนซากุระ บ๊วย ท้อ สาลี่\nตัวเราไม่สามารถเป็นคนอื่นได้ เพียงแค่ผลิบานดอกไม้ดอกใหญ่\nในรูปแบบของตัวเองก็พอ หากไม่ทำเช่นนี้ จะเป็นมนุษย์ไปเพื่ออะไร\nจะมีชีวิตเพื่ออะไร ไม่จำเป็นต้องเปรียบเทียบกับคนอื่น\nแทนที่จะทำเช่นนั้น จงเปรียบเทียบ "ตัวเราในอดีต" กับ "ตัวเราในปัจจุบัน"\nว่ามีการพัฒนาเติบโตหรือไม่ แนวทางการใช้ชีวิตในลักษณะที่ว่า\n"วันนี้ต้องดีกว่าเมื่อวาน" และ "วันพรุ่งนี้ต้องดีกว่าวันนี้" นั่นเอง\nที่เป็นแนวทางการใช้ชีวิตตามหลักพุทธธรรม',source:'คำกล่าวของ ดร.ไดซาขุ อิเคดะ\nจากวารสารสร้างคุณค่า ฉบับสิงหาคม พ.ศ. 2559 หน้า 45'},
+  },
+  เดินทาง:{
+    pill:"นักเดินทางผู้กำลังหาเข็มทิศ",
+    en:"The Compass Seeker ผู้ที่กำลังอยู่ระหว่างทาง",
+    title:'"เธอไม่ได้หลงทาง\nเธอแค่กำลังวาดแผนที่อยู่"',
+    traits:["อดทน","ยืดหยุ่น","กล้าที่จะเริ่ม"],
+    heart:`การที่ยังไม่รู้ว่าอยากไปไหน ไม่ได้แปลว่าเธอล้าหลังหรือหลงทาง มันแปลว่าเธอกำลังฟังตัวเองอยู่อย่างตั้งใจ\n\nดอกไม้ที่สวยที่สุดไม่ได้บานเร็วที่สุดเสมอไป เธอไม่ได้ช้ากว่าใคร แค่กำลังเดินในจังหวะที่เป็นของตัวเอง\n\nและเส้นทางของเธอก็กำลังค่อยๆ ปรากฏขึ้นอยู่ทุกวัน`,
+    color:"#F07C2A",heroColor:"#FEF0E4",
+    share:"ฉันเพิ่งรู้ว่าตัวเองคือ 'นักเดินทางผู้กำลังหาเข็มทิศ' 🧭\nไม่รู้ทิศก็โอเคนะ\nมาลองฟังเสียงหัวใจด้วยกัน 🌿\n\n#SISFest2026 #SheFeelsSheHeals #ฟังเสียงหัวใจ",
+    mascotColor:"#F07C2A",
+    mascotImg:"Mascot/SIS%20FEST%20Element-01-03.png",
+    ikeda:{label:'',quote:'"ผู้ที่มีเป้าหมายชัดเจนนั้นจะนำหน้าผู้ที่ไม่มีเป้าหมาย\nการตั้งเป้าหมายเป็นจุดเริ่มต้น\nของการก่อร่างสร้างชีวิตเรา\nวัยยุวชนคือการต่อสู้เพื่อพัฒนาและขัดเกลาตนเอง\nเป็นการท้าทายที่ดำเนินไปเพื่อฝึกฝนตนเอง\nทั้งในด้านจิตใจ สติปัญญา และร่างกาย"',source:'คำกล่าวของ ดร.ไดซาขุ อิเคดะ\nจากบทสนทนายุวชน เล่มที่ 1 หน้า 51'},
+  }
+};
+
+// ── STATE ──────────────────────────────────────
+let cur = 0;
+let answers = [];
+let selected = null;
+let currentResultKey = null;
+
+// ── NAVIGATION ─────────────────────────────────
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ── QUIZ ───────────────────────────────────────
+function startQuiz(){cur=0;answers=[];selected=null;renderQ();go('s-quiz');}
+
+function renderQ(){
+  const q=QUESTIONS[cur];
+  const prog=document.getElementById('q-progress');
+  prog.innerHTML=QUESTIONS.map((_,i)=>`<div class="q-prog-bar${i<cur?' done':''}"></div>`).join('');
+  document.getElementById('q-chapter').textContent=q.chapter||'';
+  document.getElementById('q-text').textContent=q.text;
+  const cs=document.getElementById('choices');
+  cs.innerHTML='';
+  selected=null;
+  q.choices.forEach((c,i)=>{
+    const b=document.createElement('button');
+    b.className='choice';
+    b.textContent=c.text;
+    b.onclick=()=>select(i);
+    cs.appendChild(b);
+  });
+  document.getElementById('btn-next').classList.remove('ready');
+}
+
+function select(i){
+  selected=i;
+  document.querySelectorAll('.choice').forEach((b,j)=>b.classList.toggle('selected',j===i));
+  document.getElementById('btn-next').classList.add('ready');
+}
+
+function nextQ(){
+  if(selected===null) return;
+  answers.push(QUESTIONS[cur].choices[selected].type);
+  if(cur<7){cur++;renderQ();document.getElementById('s-quiz').scrollTop=0;}
+  else showLoading();
+}
+
+function calcWinner(){
+  const sc={แสง:0,เงียบ:0,วิ่ง:0,เดินทาง:0};
+  answers.forEach(a=>{if(sc[a]!==undefined)sc[a]++;});
+  return Object.entries(sc).sort((a,b)=>b[1]-a[1])[0][0];
+}
+
+function showLoading(){
+  go('s-loading');
+  const msgs=['หัวใจกำลังพูดกับเธออยู่...','รวบรวมความรู้สึกของเธอ...','กำลังค้นหาสิ่งที่เธอต้องได้ยิน...'];
+  let m=0;
+  const iv=setInterval(()=>{m=(m+1)%3;document.getElementById('loading-txt').textContent=msgs[m];},1000);
+  setTimeout(()=>{clearInterval(iv);showResult();},2800);
+}
+
+function drawMascot(imgSrc){
+  document.getElementById('result-mascot-img').src=imgSrc;
+}
+
+function showResult(){
+  const w=calcWinner();
+  currentResultKey=w;
+  const r=RESULTS[w];
+  document.getElementById('result-hero').style.background=`linear-gradient(160deg,${r.heroColor} 0%,#FDF8F0 100%)`;
+  document.getElementById('result-glow').style.background=`radial-gradient(circle,${r.color}66 0%,transparent 70%)`;
+  document.getElementById('result-type-pill').textContent=r.pill;
+  document.getElementById('result-type-pill').style.background=r.color;
+  document.getElementById('result-title').textContent=r.title;
+  document.getElementById('result-en').textContent=r.en;
+
+  const tr=document.getElementById('traits-row');
+  tr.innerHTML=r.traits.map(t=>`<span class="trait">${t}</span>`).join('');
+
+  const hEl=document.getElementById('result-heart');
+  hEl.innerHTML='';
+  r.heart.split('\n\n').forEach((para,i)=>{
+    if(i>0){const d=document.createElement('div');d.className='card-dash';hEl.appendChild(d);}
+    const p=document.createElement('p');
+    p.style.cssText='font-family:"Noto Sans Thai",sans-serif;font-size:14px;line-height:1.9;color:#4a3010;font-weight:300;margin:0;';
+    p.textContent=para;
+    hEl.appendChild(p);
+  });
+
+  drawMascot(r.mascotImg);
+
+  const ikLabel=document.getElementById('ikeda-label');
+  const ikQuote=document.getElementById('ikeda-quote');
+  const ikSource=document.getElementById('ikeda-source');
+  if(r.ikeda){
+    ikLabel.textContent=r.ikeda.label;
+    ikLabel.style.display=r.ikeda.label?'block':'none';
+    ikQuote.textContent=r.ikeda.quote;
+    ikSource.textContent=r.ikeda.source;
+  }
+  document.querySelector('.ikeda-card').style.borderLeftColor=r.color;
+  document.getElementById('btn-copy').dataset.share=r.share;
+  go('s-result');
+}
+
+function copyShare(){
+  const txt=document.getElementById('btn-copy').dataset.share||'';
+  navigator.clipboard.writeText(txt).then(()=>{
+    const t=document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'),2000);
+  }).catch(()=>alert(txt));
+}
+
+// ── STORY IMAGE ────────────────────────────────
+function closeStoryOverlay(){
+  document.getElementById('story-overlay').classList.remove('active');
+}
+
+function rrect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+}
+
+function wrapThai(ctx,text,cx,y,maxW,lh){
+  const chars=Array.from(text.replace(/\n/g,' '));
+  let line='',ly=y;
+  for(const ch of chars){
+    const test=line+ch;
+    if(ctx.measureText(test).width>maxW&&line){ctx.fillText(line,cx,ly);ly+=lh;line=ch;}
+    else line=test;
+  }
+  if(line){ctx.fillText(line,cx,ly);ly+=lh;}
+  return ly;
+}
+
+async function saveStoryImage(){
+  const btn=document.getElementById('btn-copy');
+  const orig=btn.textContent;
+  btn.textContent='กำลังสร้างภาพ…';
+  btn.disabled=true;
+  try{
+    await document.fonts.ready;
+    const r=RESULTS[currentResultKey];
+    const W=1080,H=1920;
+    const cv=document.createElement('canvas');
+    cv.width=W;cv.height=H;
+    const ctx=cv.getContext('2d');
+
+    const bg=ctx.createLinearGradient(0,0,W*0.6,H);
+    bg.addColorStop(0,r.heroColor||'#FFF8EC');
+    bg.addColorStop(0.6,'#FDF8F0');
+    bg.addColorStop(1,'#FEF3E5');
+    ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+
+    ctx.save();
+    for(let i=0;i<60;i++){
+      ctx.fillStyle='rgba(200,160,96,0.07)';
+      ctx.beginPath();ctx.arc(Math.random()*W,Math.random()*H,2+Math.random()*5,0,Math.PI*2);ctx.fill();
+    }
+    ctx.restore();
+
+    const loadImg=src=>new Promise(res=>{
+      const img=new Image();img.crossOrigin='anonymous';
+      img.onload=()=>res(img);img.onerror=()=>res(null);img.src=src;
+    });
+    const [logo,mascot]=await Promise.all([
+      loadImg('Logo/SIS%20FEST-Main%20Logo.png'),
+      loadImg(r.mascotImg)
+    ]);
+
+    ctx.font='300 38px "Noto Sans Thai",sans-serif';
+    ctx.fillStyle='#c8a060';ctx.textAlign='center';
+    ctx.fillText('✦ เสียงหัวใจอยากบอกคุณว่า ✦',W/2,108);
+
+    if(logo){const lh=70,lw=logo.width*(lh/logo.height);ctx.drawImage(logo,(W-lw)/2,144,lw,lh);}
+
+    if(mascot){
+      const gx=ctx.createRadialGradient(W/2,618,60,W/2,618,340);
+      gx.addColorStop(0,r.color+'44');gx.addColorStop(1,'transparent');
+      ctx.fillStyle=gx;ctx.fillRect(0,278,W,680);
+      ctx.drawImage(mascot,(W-680)/2,278,680,680);
+    }
+
+    ctx.fillStyle=r.color;
+    const pw=360,ph=68,pr=34,px=(W-pw)/2,py=1000;
+    rrect(ctx,px,py,pw,ph,pr);ctx.fill();
+    ctx.font='700 36px "Noto Sans Thai",sans-serif';
+    ctx.fillStyle='#2a1608';ctx.textAlign='center';
+    ctx.fillText(r.pill,W/2,py+45);
+
+    ctx.font='700 64px "Noto Sans Thai",sans-serif';
+    ctx.fillStyle='#2a1808';
+    let ty=wrapThai(ctx,r.title,W/2,1118,W-100,78);
+
+    ctx.font='300 36px "Noto Sans Thai",sans-serif';
+    ctx.fillStyle='#9a6838';
+    ctx.fillText(r.en,W/2,ty+10);ty+=62;
+
+    ctx.strokeStyle='rgba(200,160,96,.35)';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(140,ty+10);ctx.lineTo(W-140,ty+10);ctx.stroke();ty+=52;
+
+    ctx.font='300 38px "Noto Sans Thai",sans-serif';
+    ctx.fillStyle='#5a3a18';
+    ty=wrapThai(ctx,r.heart.split('\n\n')[0],W/2,ty,W-120,62);
+
+    const d2y=Math.min(ty+30,1720);
+    ctx.strokeStyle='rgba(200,160,96,.3)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(140,d2y);ctx.lineTo(W-140,d2y);ctx.stroke();
+
+    ctx.font='500 32px "Noto Sans Thai",sans-serif';
+    ctx.fillStyle='#c8a060';
+    ctx.fillText('#SISFest2026  #SheFeelsSheHeals',W/2,d2y+56);
+    ctx.font='300 28px "Noto Sans Thai",sans-serif';
+    ctx.fillText('#ฟังเสียงหัวใจแล้วไปต่อ',W/2,d2y+96);
+
+    if(logo){
+      ctx.globalAlpha=0.45;
+      const lh2=58,lw2=logo.width*(lh2/logo.height);
+      ctx.drawImage(logo,(W-lw2)/2,H-104,lw2,lh2);
+      ctx.globalAlpha=1;
+    }
+
+    const url=cv.toDataURL('image/png');
+    if(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)){
+      document.getElementById('story-preview-img').src=url;
+      document.getElementById('story-overlay').classList.add('active');
+    } else {
+      const a=document.createElement('a');
+      a.download='sisfest2026-'+currentResultKey+'.png';
+      a.href=url;a.click();
+    }
+  }catch(e){
+    console.error(e);
+    alert('เกิดข้อผิดพลาด ลองใหม่อีกครั้ง');
+  }finally{
+    btn.textContent=orig;btn.disabled=false;
+  }
+}
+
+function retake(){cur=0;answers=[];selected=null;go('s-landing');}
+
+// ── PETALS ─────────────────────────────────────
+function makePetals(){
+  const c=document.getElementById('petals');
+  ['🌸','✦','🌷','✿','❀'].forEach((sym)=>{
+    for(let j=0;j<3;j++){
+      const d=document.createElement('div');
+      d.className='petal';
+      d.textContent=sym;
+      d.style.cssText=`left:${Math.random()*100}%;font-size:${10+Math.random()*12}px;animation-duration:${10+Math.random()*14}s;animation-delay:${-Math.random()*20}s;`;
+      c.appendChild(d);
+    }
+  });
+}
+makePetals();
+</script>
+</body>
+</html>
