@@ -525,6 +525,7 @@ function rrect(ctx,x,y,w,h,r){
 }
 
 function wrapThai(ctx,text,cx,y,maxW,lh){
+  ctx.textAlign='center';
   const chars=Array.from(text.replace(/\n/g,' '));
   let line='',ly=y;
   for(const ch of chars){
@@ -549,19 +550,23 @@ async function saveStoryImage(){
     cv.width=W;cv.height=H;
     const ctx=cv.getContext('2d');
 
+    // background gradient
     const bg=ctx.createLinearGradient(0,0,W*0.6,H);
     bg.addColorStop(0,r.heroColor||'#FFF8EC');
     bg.addColorStop(0.6,'#FDF8F0');
     bg.addColorStop(1,'#FEF3E5');
     ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
 
+    // soft texture dots
     ctx.save();
     for(let i=0;i<60;i++){
+      const tx=Math.random()*W,ty2=Math.random()*H,ts=2+Math.random()*5;
       ctx.fillStyle='rgba(200,160,96,0.07)';
-      ctx.beginPath();ctx.arc(Math.random()*W,Math.random()*H,2+Math.random()*5,0,Math.PI*2);ctx.fill();
+      ctx.beginPath();ctx.arc(tx,ty2,ts,0,Math.PI*2);ctx.fill();
     }
     ctx.restore();
 
+    // load images
     const loadImg=src=>new Promise(res=>{
       const img=new Image();img.crossOrigin='anonymous';
       img.onload=()=>res(img);img.onerror=()=>res(null);img.src=src;
@@ -571,60 +576,84 @@ async function saveStoryImage(){
       loadImg(r.mascotImg)
     ]);
 
-    ctx.font='300 38px "Noto Sans Thai",sans-serif';
-    ctx.fillStyle='#c8a060';ctx.textAlign='center';
-    ctx.fillText('✦ เสียงหัวใจอยากบอกคุณว่า ✦',W/2,108);
+    // ❖ eyebrow
+    ctx.textAlign='center';
+    ctx.font='300 36px "Noto Sans Thai",sans-serif';
+    ctx.fillStyle='#c8a060';
+    ctx.fillText('❖ เสียงหัวใจอยากบอกคุณว่า ❖',W/2,90);
 
-    if(logo){const lh=70,lw=logo.width*(lh/logo.height);ctx.drawImage(logo,(W-lw)/2,144,lw,lh);}
+    // logo top
+    if(logo){const lh=62,lw=logo.width*(lh/logo.height);ctx.drawImage(logo,(W-lw)/2,118,lw,lh);}
 
+    // glow behind mascot
     if(mascot){
-      const gx=ctx.createRadialGradient(W/2,618,60,W/2,618,340);
-      gx.addColorStop(0,r.color+'44');gx.addColorStop(1,'transparent');
-      ctx.fillStyle=gx;ctx.fillRect(0,278,W,680);
-      ctx.drawImage(mascot,(W-680)/2,278,680,680);
+      const gx=ctx.createRadialGradient(W/2,590,80,W/2,590,360);
+      gx.addColorStop(0,r.color+'55');gx.addColorStop(1,'transparent');
+      ctx.fillStyle=gx;ctx.fillRect(0,220,W,740);
     }
 
+    // mascot centered
+    if(mascot){const ms=660;ctx.drawImage(mascot,(W-ms)/2,200,ms,ms);}
+
+    // pill badge
+    const pw=380,ph=68,pr=34,px=(W-pw)/2,pillY=900;
     ctx.fillStyle=r.color;
-    const pw=360,ph=68,pr=34,px=(W-pw)/2,py=1000;
-    rrect(ctx,px,py,pw,ph,pr);ctx.fill();
-    ctx.font='700 36px "Noto Sans Thai",sans-serif';
-    ctx.fillStyle='#2a1608';ctx.textAlign='center';
-    ctx.fillText(r.pill,W/2,py+45);
+    rrect(ctx,px,pillY,pw,ph,pr);ctx.fill();
+    ctx.textAlign='center';
+    ctx.font='700 34px "Noto Sans Thai",sans-serif';
+    ctx.fillStyle='#2a1608';
+    ctx.fillText(r.pill,W/2,pillY+46);
 
-    ctx.font='700 64px "Noto Sans Thai",sans-serif';
+    // result title (50px, maxW 920, lh 68)
+    ctx.textAlign='center';
+    ctx.font='700 50px "Noto Sans Thai",sans-serif';
     ctx.fillStyle='#2a1808';
-    let ty=wrapThai(ctx,r.title,W/2,1118,W-100,78);
+    let ty=wrapThai(ctx,r.title,W/2,1010,W-160,68);
 
-    ctx.font='300 36px "Noto Sans Thai",sans-serif';
+    // EN subtitle
+    ctx.textAlign='center';
+    ctx.font='300 33px "Noto Sans Thai",sans-serif';
     ctx.fillStyle='#9a6838';
-    ctx.fillText(r.en,W/2,ty+10);ty+=62;
+    ctx.fillText(r.en,W/2,ty+18);
+    ty+=70;
 
+    // divider 1
     ctx.strokeStyle='rgba(200,160,96,.35)';ctx.lineWidth=1.5;
-    ctx.beginPath();ctx.moveTo(140,ty+10);ctx.lineTo(W-140,ty+10);ctx.stroke();ty+=52;
+    ctx.beginPath();ctx.moveTo(140,ty);ctx.lineTo(W-140,ty);ctx.stroke();
+    ty+=50;
 
-    ctx.font='300 38px "Noto Sans Thai",sans-serif';
+    // heart excerpt (first paragraph, max 240 chars)
+    const raw=(r.heart||'').split('\n\n')[0].replace(/\n/g,' ');
+    const excerpt=raw.length>240?raw.slice(0,237)+'…':raw;
+    ctx.textAlign='center';
+    ctx.font='300 35px "Noto Sans Thai",sans-serif';
     ctx.fillStyle='#5a3a18';
-    ty=wrapThai(ctx,r.heart.split('\n\n')[0],W/2,ty,W-120,62);
+    ty=wrapThai(ctx,excerpt,W/2,ty,W-140,56);
 
-    const d2y=Math.min(ty+30,1720);
-    ctx.strokeStyle='rgba(200,160,96,.3)';ctx.lineWidth=1;
+    // divider 2
+    const d2y=Math.max(ty+28,1650);
+    ctx.strokeStyle='rgba(200,160,96,.28)';ctx.lineWidth=1;
     ctx.beginPath();ctx.moveTo(140,d2y);ctx.lineTo(W-140,d2y);ctx.stroke();
 
-    ctx.font='500 32px "Noto Sans Thai",sans-serif';
+    // hashtags
+    ctx.textAlign='center';
+    ctx.font='500 30px "Noto Sans Thai",sans-serif';
     ctx.fillStyle='#c8a060';
-    ctx.fillText('#SISFest2026  #SheFeelsSheHeals',W/2,d2y+56);
-    ctx.font='300 28px "Noto Sans Thai",sans-serif';
-    ctx.fillText('#ฟังเสียงหัวใจแล้วไปต่อ',W/2,d2y+96);
+    ctx.fillText('#SISFest2026  #SheFeelsSheHeals',W/2,d2y+54);
+    ctx.font='300 26px "Noto Sans Thai",sans-serif';
+    ctx.fillText('#ฟังเสียงหัวใจแล้วไปต่อ',W/2,d2y+92);
 
+    // bottom logo (faded)
     if(logo){
-      ctx.globalAlpha=0.45;
-      const lh2=58,lw2=logo.width*(lh2/logo.height);
-      ctx.drawImage(logo,(W-lw2)/2,H-104,lw2,lh2);
+      ctx.globalAlpha=0.4;
+      const lh2=54,lw2=logo.width*(lh2/logo.height);
+      ctx.drawImage(logo,(W-lw2)/2,H-98,lw2,lh2);
       ctx.globalAlpha=1;
     }
 
     const url=cv.toDataURL('image/png');
-    if(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)){
+    const isMobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    if(isMobile){
       document.getElementById('story-preview-img').src=url;
       document.getElementById('story-overlay').classList.add('active');
     } else {
@@ -639,7 +668,6 @@ async function saveStoryImage(){
     btn.textContent=orig;btn.disabled=false;
   }
 }
-
 function retake(){cur=0;answers=[];selected=null;go('s-landing');}
 
 // ── PETALS ─────────────────────────────────────
